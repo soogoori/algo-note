@@ -61,21 +61,24 @@ li.flash{background:var(--mist);box-shadow:0 0 0 2px var(--sig)}
 .mm.has{font-weight:700;color:var(--deep);border-color:currentColor}
 .memo{grid-column:2/-1;padding-block:6px 8px}
 .memo textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:6px;background:var(--mist);padding:10px 12px;resize:vertical;display:block}
-#code{display:none;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:14px;height:44px;padding-inline:12px;font-weight:600}
-.on #code{display:inline-block}
+#out{border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:14px;height:44px;padding-inline:12px;font-weight:600}
 .stat{align-items:center}
-dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px))}
-dialog::backdrop{background:#0009}
-dialog h2{margin:0 0 8px}dialog p{margin:0 0 14px;font-size:15px;color:var(--sub)}
-dialog input{width:100%;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--mist);padding-inline:12px}
+body:not(.in-ok)>:not(#gate){display:none}.in-ok #gate{display:none}
+#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--sig);padding:24px 16px}
+#lf{width:min(400px,100%);background:var(--bg);color:var(--ink);border-radius:10px;padding:28px 24px}
+#lf h1{font-size:30px;margin-bottom:18px}
+#lf label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}
+#lf input{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:6px;background:var(--mist);padding-inline:12px;font-weight:400}
+#lf .go{width:100%}#lf .go:disabled{opacity:.6}
 #msg{color:var(--rev);min-height:1.5em;margin:6px 0}
-.row{display:flex;flex-wrap:wrap;gap:8px}.go{background:var(--ink);color:var(--bg)}.go:hover{background:var(--ink)}
+.go{background:var(--ink);color:var(--bg)}.go:hover{background:var(--ink)}
 .none{padding:48px 0;text-align:center;color:var(--sub)}
 footer{padding-block:36px 56px;color:var(--sub);font-size:14px}footer p{max-width:70ch;margin:0 0 6px}
 body.hide .k{visibility:hidden}
 @media(max-width:760px){li{grid-template-columns:44px minmax(0,1fr) auto;padding-block:10px}.t{grid-column:2/-1}.lv{grid-column:2;grid-row:2}.k{display:none}.act{grid-column:3;grid-row:2}.memo{grid-column:1/-1}.ck{grid-row:1/3}#cats{grid-template-columns:repeat(2,minmax(0,1fr))}.tools select{flex:1 1 40%}.tools .btn{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
+<div id="gate"><form id="lf"><h1>알고리즘 문제 노트</h1><label>이메일<input id="em" type="email" autocomplete="username" required></label><label>비밀번호<input id="pw" type="password" autocomplete="current-password" required></label><p id="msg" role="alert"></p><button class="btn go" id="go">로그인</button></form></div>
 <header><div class="in"><div class="top"><h1>알고리즘 문제 노트</h1>
 <dl class="nums"><div><dt>푼 문제</dt><dd><span id="nS">0</span><small id="nT"></small></dd></div><div><dt>복습할 문제</dt><dd id="nR">0</dd></div></dl></div>
 <div id="cats" role="group" aria-label="알고리즘 유형"></div></div></header>
@@ -90,9 +93,8 @@ body.hide .k{visibility:hidden}
 <button class="btn" id="pick">하나 뽑기</button>
 <button class="btn" id="reset">초기화</button>
 </div>
-<p class="stat"><span id="cnt" aria-live="polite"></span><span><span id="sync" role="status"></span> <button id="code" type="button">동기화 코드</button></span></p>
+<p class="stat"><span id="cnt" aria-live="polite"></span><span><span id="sync" role="status"></span> <button id="out" type="button">로그아웃</button></span></p>
 <div id="list"></div></main>
-<dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh">기기 간 동기화</h2><p>처음 설정할 때 받은 동기화 코드를 넣으세요. 이 기기에서는 한 번만 넣으면 됩니다.</p><input id="ci" type="password" autocomplete="off" aria-label="동기화 코드"><p id="msg" role="alert"></p><div class="row"><button class="btn go">연결</button><button class="btn" type="button" id="dx">닫기</button><button class="btn" type="button" id="off">이 기기 연결 해제</button></div></form></dialog>
 <footer class="in"><p>핵심은 유형마다 먼저 풀 문제입니다. 유형 가리기를 켜면 유형 표시 없이 난이도순으로 섞여, 어떤 알고리즘인지 스스로 판단하는 연습을 할 수 있습니다.</p><p>백준 난이도는 solved.ac 티어 기준이며 투표로 바뀔 수 있습니다. 2026년 12월에 정리했습니다.</p></footer>
 <script src="config.js"></script>
 <script>
@@ -286,21 +288,32 @@ const render=()=>{for(const k of['q','st','lv','si'])if($(k).value!==F[k])$(k).v
  refresh()};
 const set=o=>{flush();Object.assign(F,o);try{localStorage.setItem('algo-filter',JSON.stringify(F))}catch{}render()};
 
-// 이 기기에 먼저 저장하고, 코드가 있으면 서버와 맞춘다. 문제마다 나중에 고친 쪽이 남는다.
+// 이 기기에 먼저 저장하고 서버와 맞춘다. 문제마다 나중에 고친 쪽이 남는다.
 const C=window.ALGO_SYNC||{},url=String(C.url||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),key=String(C.key||'').trim(),conf=/^https?:\/\//.test(url)&&!!key;
-let code='';try{code=localStorage.getItem('algo-code')||''}catch{}
-let running=null,again=false;
-const local=()=>{if(!kept)say('이 브라우저에는 기록을 저장할 수 없습니다',true);else say(conf?'이 기기에만 저장 중. 코드를 넣으면 동기화됩니다':'이 기기에만 저장 중')};
-const call=async(c,items)=>{const r=await fetch(url+'/rest/v1/rpc/algo_sync',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_items:items}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()};
-const pass=async()=>{const c=code,items=Object.entries(S).filter(([id,r])=>by[id]&&r.p).map(([id,{t,p,...data}])=>({id,data,t}));
+// 로그인 상태: {a: 접근 토큰, r: 갱신 토큰, x: 만료 시각}
+const readSes=()=>{try{const s=JSON.parse(localStorage.getItem('algo-session'));return s&&s.r?s:null}catch{return null}};
+const writeSes=s=>{ses=s;try{s?localStorage.setItem('algo-session',JSON.stringify(s)):localStorage.removeItem('algo-session')}catch{}};
+let ses=readSes(),running=null,again=false;try{localStorage.removeItem('algo-code')}catch{}
+const gate=m=>{document.body.classList.toggle('in-ok',!!ses);if(m!==undefined)$('msg').textContent=m};
+const post=(path,body,tok)=>fetch(url+path,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(tok&&{Authorization:'Bearer '+tok})},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+const toSes=j=>({a:j.access_token,r:j.refresh_token,x:Date.now()+(j.expires_in||3600)*1000});
+class Out extends Error{}
+// 여러 탭이 동시에 갱신하지 않도록 잠그고, 다른 탭이 먼저 갱신했으면 그 값을 쓴다.
+const lock=f=>navigator.locks?navigator.locks.request('algo-session',f):f();
+const token=bad=>lock(async()=>{const s=readSes()||ses;if(!s||!ses)throw new Out;ses=s;if(s.a!==bad&&s.x-Date.now()>60000)return s.a;
+ const r=await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.r});
+ if(r.status==400||r.status==401||r.status==403)throw new Out;if(!r.ok)throw Error(r.status);
+ const n=toSes(await r.json());if(!ses)throw new Out;writeSes(n);return n.a});
+const call=async items=>{let t=await token(),r=await post('/rest/v1/rpc/algo_sync_me',{p_items:items},t);if(r.status==401){t=await token(t);r=await post('/rest/v1/rpc/algo_sync_me',{p_items:items},t)}if(!r.ok)throw Error(r.status);return r.json()};
+const pass=async()=>{const items=Object.entries(S).filter(([id,r])=>by[id]&&r.p).map(([id,{t,p,...data}])=>({id,data,t}));
  if(items.length)say('저장 중');
- try{const rows=await call(c,items);if(c!==code)return;if(!Array.isArray(rows)){say('동기화 코드가 맞지 않습니다. 기록은 이 기기에 남아 있습니다',true);return}
+ try{const rows=await call(items);if(!ses)return;if(!Array.isArray(rows)){writeSes(null);gate('이 계정으로는 열 수 없습니다.');return}
   const seen={};for(const r of rows){seen[r.id]=r.t;if(by[r.id]&&r.data&&typeof r.data=='object')merge({[r.id]:{...r.data,t:r.t}})}
   for(const[id,r]of Object.entries(S))if(by[id]&&!r.p&&!(seen[id]>=r.t))S[id]={...r,p:1};
   keep();refresh();
   if(!Object.entries(S).some(([id,r])=>by[id]&&r.p))say('모든 기기와 동기화됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))
- }catch{if(c===code)say('서버에 연결하지 못했습니다. 기록은 이 기기에 있고, 연결되면 자동으로 올라갑니다',true)}};
-const sync=()=>{if(!conf||!code){local();return Promise.resolve()}if(running){again=true;return running}
+ }catch(e){if(e instanceof Out){if(ses){writeSes(null);gate('로그인이 만료됐습니다. 다시 로그인해 주세요.')}return}if(!kept)say('이 브라우저에는 기록을 저장할 수 없습니다',true);else say('서버에 연결하지 못했습니다. 기록은 이 기기에 있고, 연결되면 자동으로 올라갑니다',true)}};
+const sync=()=>{if(!conf||!ses)return Promise.resolve();if(running){again=true;return running}
  running=(async()=>{do{again=false;await pass()}while(again);running=null})();return running};
 const save=id=>{clearTimeout(timers[id]);delete timers[id];keep();sync()};
 const flush=()=>{for(const id of Object.keys(timers))save(id)};
@@ -320,17 +333,21 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.act button');i
 $('list').addEventListener('input',e=>{if(e.target.tagName!='TEXTAREA')return;const li=e.target.closest('li'),id=li.dataset.id;change(id,{memo:e.target.value});li.querySelector('.mm').classList.toggle('has',!!e.target.value);say('저장 중');clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),700)});
 $('list').addEventListener('focusout',e=>{const id=e.target.closest('li')?.dataset.id;if(e.target.tagName=='TEXTAREA'&&timers[id])save(id)});
 document.addEventListener('visibilitychange',()=>document.hidden?flush():sync());addEventListener('online',sync);addEventListener('pagehide',flush);
-addEventListener('storage',e=>{if(e.key=='algo-records'){merge(load());refresh()}});
+addEventListener('storage',e=>{if(e.key=='algo-records'&&e.newValue){merge(load());refresh()}if(e.key=='algo-session'){const had=!!ses;ses=readSes();if(had&&!ses){S={};render()}gate();if(!had&&ses)sync()}});
 setInterval(()=>document.hidden||sync(),30000);
 render();
 
-document.body.classList.toggle('on',conf);
-$('code').onclick=()=>{$('msg').textContent='';$('ci').value='';$('off').hidden=!code;$('dlg').showModal()};
-$('dx').onclick=()=>$('dlg').close();
-$('off').onclick=()=>{code='';try{localStorage.removeItem('algo-code')}catch{}$('dlg').close();local()};
-$('df').onsubmit=async e=>{e.preventDefault();const c=$('ci').value.trim().toLowerCase();if(!c)return;$('msg').textContent='확인하는 중';
- try{if(!Array.isArray(await call(c,[]))){$('msg').textContent='코드가 맞지 않습니다.';return}}catch{$('msg').textContent='서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';return}
- code=c;try{localStorage.setItem('algo-code',c)}catch{}$('ci').value='';$('dlg').close();sync()};
+$('lf').onsubmit=async e=>{e.preventDefault();if(!conf){$('msg').textContent='config.js에 Supabase 주소와 키가 없습니다.';return}
+ $('go').disabled=true;$('msg').textContent='확인하는 중';
+ try{const r=await post('/auth/v1/token?grant_type=password',{email:$('em').value.trim(),password:$('pw').value});
+  if(r.ok){writeSes(toSes(await r.json()));$('pw').value='';gate('');render();sync()}
+  else $('msg').textContent=r.status==429?'시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.':r.status==400?'이메일이나 비밀번호가 맞지 않습니다.':'로그인하지 못했습니다. 잠시 뒤 다시 해 주세요.'}
+ catch{$('msg').textContent='서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.'}
+ $('go').disabled=false};
+// 로그아웃하면 이 기기의 기록도 지운다. 아직 서버에 없는 기록이 있으면 먼저 올리고, 못 올리면 로그아웃하지 않는다.
+$('out').onclick=async()=>{flush();await sync();if(!ses)return;if(Object.entries(S).some(([id,r])=>by[id]&&r.p)){say('아직 올리지 못한 기록이 있어 로그아웃하지 않았습니다',true);return}
+ const t=ses.a;writeSes(null);S={};try{localStorage.removeItem('algo-records')}catch{}gate('');render();post('/auth/v1/logout?scope=local',{},t).catch(()=>{})};
+gate();
 sync();
 }
 </script></body></html>
