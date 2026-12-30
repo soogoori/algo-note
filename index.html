@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>알고리즘 문제 노트</title>
-<meta name="claude:search" content="코딩테스트 대비 알고리즘 문제 체크리스트. 백준과 리트코드 문제를 유형과 난이도별로 골라 링크로 열고, 풀었는지와 다시 풀 문제인지를 표시하고 메모를 남긴다. 초록색 진행 현황판 아래 문제 목록이 이어지는 학습 트래커.">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -61,6 +61,15 @@ li.flash{background:var(--mist);box-shadow:0 0 0 2px var(--sig)}
 .mm.has{font-weight:700;color:var(--deep);border-color:currentColor}
 .memo{grid-column:2/-1;padding-block:6px 8px}
 .memo textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:6px;background:var(--mist);padding:10px 12px;resize:vertical;display:block}
+#code{display:none;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-size:14px;height:44px;padding-inline:12px;font-weight:600}
+.on #code{display:inline-block}
+.stat{align-items:center}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 8px}dialog p{margin:0 0 14px;font-size:15px;color:var(--sub)}
+dialog input{width:100%;height:46px;border:1px solid var(--line);border-radius:6px;background:var(--mist);padding-inline:12px}
+#msg{color:var(--rev);min-height:1.5em;margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px}.go{background:var(--ink);color:var(--bg)}.go:hover{background:var(--ink)}
 .none{padding:48px 0;text-align:center;color:var(--sub)}
 footer{padding-block:36px 56px;color:var(--sub);font-size:14px}footer p{max-width:70ch;margin:0 0 6px}
 body.hide .k{visibility:hidden}
@@ -81,9 +90,11 @@ body.hide .k{visibility:hidden}
 <button class="btn" id="pick">하나 뽑기</button>
 <button class="btn" id="reset">초기화</button>
 </div>
-<p class="stat"><span id="cnt" aria-live="polite"></span><span id="sync" role="status">기록을 불러오는 중</span></p>
+<p class="stat"><span id="cnt" aria-live="polite"></span><span><span id="sync" role="status"></span> <button id="code" type="button">동기화 코드</button></span></p>
 <div id="list"></div></main>
+<dialog id="dlg" aria-labelledby="dh"><form id="df"><h2 id="dh">기기 간 동기화</h2><p>처음 설정할 때 받은 동기화 코드를 넣으세요. 이 기기에서는 한 번만 넣으면 됩니다.</p><input id="ci" type="password" autocomplete="off" aria-label="동기화 코드"><p id="msg" role="alert"></p><div class="row"><button class="btn go">연결</button><button class="btn" type="button" id="dx">닫기</button><button class="btn" type="button" id="off">이 기기 연결 해제</button></div></form></dialog>
 <footer class="in"><p>핵심은 유형마다 먼저 풀 문제입니다. 유형 가리기를 켜면 유형 표시 없이 난이도순으로 섞여, 어떤 알고리즘인지 스스로 판단하는 연습을 할 수 있습니다.</p><p>백준 난이도는 solved.ac 티어 기준이며 투표로 바뀔 수 있습니다. 2026년 12월에 정리했습니다.</p></footer>
+<script src="config.js"></script>
 <script>
 {
 const CATS={"hash":["해시 · 집합 · 맵","존재 여부나 개수를 빠르게 확인해야 할 때."],"stack":["스택","짝 맞추기, 또는 나보다 큰 다음 값을 찾을 때."],"tp":["투 포인터","연속 구간의 합이나 길이, 정렬된 배열에서 두 수를 고를 때."],"psum":["누적 합","구간 합을 여러 번 물을 때."],"bs":["이분 탐색","정렬된 배열에서 찾거나, 조건을 만족하는 최댓값·최솟값을 구할 때."],"heap":["우선순위 큐","매번 가장 크거나 작은 값을 꺼내야 할 때."],"greedy":["그리디","정렬한 뒤 매 순간의 최선이 전체 최선이 될 때."],"impl":["구현 · 시뮬레이션","문제에 적힌 규칙을 순서대로 정확히 옮길 때."],"back":["백트래킹 · 완전탐색","N이 작아 모든 조합을 따져볼 수 있을 때."],"dfs":["DFS","연결된 덩어리를 세거나 끝까지 파고들어야 할 때."],"bfs":["BFS","가중치 없는 격자나 그래프에서 최소 이동 횟수를 구할 때."],"dijk":["다익스트라","음수가 없는 가중치 그래프에서 한 점부터의 최단 거리."],"sp":["플로이드 · 벨만포드","모든 쌍의 최단 거리, 음수 간선, 간선 수 제한이 있을 때."],"topo":["위상 정렬","먼저 끝내야 하는 선행 작업이 있을 때."],"uf":["유니온 파인드 · MST","같은 그룹인지 묻거나 모두를 최소 비용으로 이을 때."],"dp":["DP","작은 문제의 답을 다시 써서 큰 문제를 풀 때."],"tree":["트리","부모와 자식 관계를 따라 순회할 때."],"tdp":["트리 DP","자식의 답을 모아 부모의 답을 정할 때."]};
@@ -243,7 +254,11 @@ const by=Object.fromEntries(P.map(p=>[p.id,p]));
 const F0={q:'',st:'',lv:'',si:'',core:false,hide:false,cat:''};
 let F={...F0};try{F={...F0,...JSON.parse(localStorage.getItem('algo-filter')||'{}')}}catch{}
 if(!CATS[F.cat])F.cat='';
-let S={},col=null,ready=false;const busy={},dirty={},timers={},failed=new Set;
+// 기록: {solved, solvedAt, review, reviewAt, memo, t: 고친 시각, p: 아직 서버에 없음}
+const load=()=>{try{const o=JSON.parse(localStorage.getItem('algo-records')||'{}');return o&&typeof o=='object'?o:{}}catch{return{}}};
+let S=load();const timers={};let kept=true;
+const merge=o=>{for(const[id,r]of Object.entries(o)){const m=S[id];if(!m||r.t>m.t||r.t==m.t&&m.p&&!r.p)S[id]=r}};
+const keep=()=>{merge(load());try{localStorage.setItem('algo-records',JSON.stringify(S));kept=true}catch{kept=false}};
 const day=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const say=(t,w)=>{$('sync').textContent=t;$('sync').className=w?'warn':''};
 const show=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?+d.slice(5,7)+'월 '+ +d.slice(8)+'일':'';
@@ -253,11 +268,11 @@ const match=p=>{const s=S[p.id]||{},q=F.q.trim().toLowerCase();
  &&(!F.lv||(F.lv=='S'?p.l[0]=='S':F.lv=='G54'?/^G[54]/.test(p.l):F.lv=='G321'?/^G[321]/.test(p.l):p.s=='L'))
  &&(!F.st||(F.st=='todo'?!s.solved:F.st=='done'?s.solved:s.review))};
 const row=p=>`<li data-id="${p.id}"><label class="ck"><input type="checkbox" id="c-${p.id}" aria-label="${esc(p.t)} 풀었음"></label><div class="t"><a href="${p.u}" target="_blank" rel="noopener">${esc(p.t)}</a><small>${p.s=='B'?'백준':'리트코드'} ${p.n}${p.k?' · <em>핵심</em>':''}<span class="d"></span></small></div><span class="lv" style="--c:${color(p.l)}">${name(p.l)}</span><span class="k">${CATS[p.c][0]}</span><div class="act"><button class="rv" aria-pressed="false">복습</button><button class="mm" aria-expanded="false">메모</button></div></li>`;
-const patch=li=>{const s=S[li.dataset.id]||{},c=li.querySelector('input');c.checked=!!s.solved;c.disabled=!ready;li.classList.toggle('done',!!s.solved);
- const r=li.querySelector('.rv');r.setAttribute('aria-pressed',!!s.review);r.disabled=!ready;
- const m=li.querySelector('.mm');m.classList.toggle('has',!!s.memo);m.disabled=!ready;
+const patch=li=>{const s=S[li.dataset.id]||{},c=li.querySelector('input');c.checked=!!s.solved;c.disabled=false;li.classList.toggle('done',!!s.solved);
+ const r=li.querySelector('.rv');r.setAttribute('aria-pressed',!!s.review);r.disabled=false;
+ const m=li.querySelector('.mm');m.classList.toggle('has',!!s.memo);m.disabled=false;
  li.querySelector('.d').textContent=(s.solved&&show(s.solvedAt)?' · '+show(s.solvedAt)+' 풀이':'')+(s.review&&show(s.reviewAt)?' · '+show(s.reviewAt)+' 복습 표시':'');
- const a=li.querySelector('textarea');if(a&&a!==document.activeElement&&!dirty[li.dataset.id])a.value=s.memo||''};
+ const a=li.querySelector('textarea');if(a&&!timers[li.dataset.id]&&a.value!==(s.memo||''))a.value=s.memo||''};
 const stats=()=>{const n=P.filter(p=>S[p.id]?.solved).length;$('nS').textContent=n;$('nT').textContent=' / '+P.length;$('nR').textContent=P.filter(p=>S[p.id]?.review).length;
  for(const b of $('cats').children){const a=P.filter(p=>p.c==b.dataset.c),d=a.filter(p=>S[p.id]?.solved).length;b.querySelector('b').textContent=d+'/'+a.length;b.querySelector('u').style.width=d/a.length*100+'%'}};
 const refresh=()=>{document.querySelectorAll('li').forEach(patch);stats()};
@@ -271,13 +286,25 @@ const render=()=>{for(const k of['q','st','lv','si'])if($(k).value!==F[k])$(k).v
  refresh()};
 const set=o=>{flush();Object.assign(F,o);try{localStorage.setItem('algo-filter',JSON.stringify(F))}catch{}render()};
 
-// 문제 하나가 문서 하나. 같은 문서는 한 번에 하나씩만 저장한다.
-const save=async id=>{clearTimeout(timers[id]);delete timers[id];dirty[id]=true;if(busy[id])return;busy[id]=true;say('저장 중');
- try{while(dirty[id]){dirty[id]=false;await col.doc(id).set({...S[id]})}failed.delete(id)}
- catch(e){dirty[id]=true;failed.add(id);say(e?.code=='invalid_argument'?'이 계정으로는 기록을 저장할 수 없습니다':'저장하지 못했습니다. 잠시 뒤 다시 시도합니다',true);if(e?.code!='invalid_argument')timers[id]=setTimeout(()=>save(id),8000)}
- busy[id]=false;if(!failed.size&&!Object.values(busy).some(Boolean))say('모든 기록이 저장됨')};
+// 이 기기에 먼저 저장하고, 코드가 있으면 서버와 맞춘다. 문제마다 나중에 고친 쪽이 남는다.
+const C=window.ALGO_SYNC||{},url=String(C.url||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''),key=String(C.key||'').trim(),conf=/^https?:\/\//.test(url)&&!!key;
+let code='';try{code=localStorage.getItem('algo-code')||''}catch{}
+let running=null,again=false;
+const local=()=>{if(!kept)say('이 브라우저에는 기록을 저장할 수 없습니다',true);else say(conf?'이 기기에만 저장 중. 코드를 넣으면 동기화됩니다':'이 기기에만 저장 중')};
+const call=async(c,items)=>{const r=await fetch(url+'/rest/v1/rpc/algo_sync',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({p_code:c,p_items:items}),signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(r.status);return r.json()};
+const pass=async()=>{const c=code,items=Object.entries(S).filter(([id,r])=>by[id]&&r.p).map(([id,{t,p,...data}])=>({id,data,t}));
+ if(items.length)say('저장 중');
+ try{const rows=await call(c,items);if(c!==code)return;if(!Array.isArray(rows)){say('동기화 코드가 맞지 않습니다. 기록은 이 기기에 남아 있습니다',true);return}
+  const seen={};for(const r of rows){seen[r.id]=r.t;if(by[r.id]&&r.data&&typeof r.data=='object')merge({[r.id]:{...r.data,t:r.t}})}
+  for(const[id,r]of Object.entries(S))if(by[id]&&!r.p&&!(seen[id]>=r.t))S[id]={...r,p:1};
+  keep();refresh();
+  if(!Object.entries(S).some(([id,r])=>by[id]&&r.p))say('모든 기기와 동기화됨 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}))
+ }catch{if(c===code)say('서버에 연결하지 못했습니다. 기록은 이 기기에 있고, 연결되면 자동으로 올라갑니다',true)}};
+const sync=()=>{if(!conf||!code){local();return Promise.resolve()}if(running){again=true;return running}
+ running=(async()=>{do{again=false;await pass()}while(again);running=null})();return running};
+const save=id=>{clearTimeout(timers[id]);delete timers[id];keep();sync()};
 const flush=()=>{for(const id of Object.keys(timers))save(id)};
-const change=(id,o)=>{S[id]={...S[id],...o}};
+const change=(id,o)=>{S[id]={...S[id],...o,t:Math.max(Date.now(),(S[id]?.t||0)+1),p:1}};
 
 $('cats').innerHTML=Object.entries(CATS).map(([c,[n]])=>`<button data-c="${c}" aria-pressed="false"><span>${n}<b></b></span><i><u></u></i></button>`).join('');
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b)set({cat:F.cat==b.dataset.c?'':b.dataset.c})};
@@ -285,25 +312,25 @@ $('q').oninput=e=>set({q:e.target.value});for(const k of['st','lv','si'])$(k).on
 $('core').onclick=()=>set({core:!F.core});$('hide').onclick=()=>set({hide:!F.hide});$('reset').onclick=()=>set({...F0});
 $('pick').onclick=()=>{const a=[...document.querySelectorAll('li')],b=a.filter(l=>!S[l.dataset.id]?.solved),x=(b.length?b:a);if(!x.length)return;
  document.querySelector('.flash')?.classList.remove('flash');const l=x[Math.random()*x.length|0];l.classList.add('flash');l.scrollIntoView({block:'center'});l.querySelector('a').focus({preventScroll:true})};
-$('list').addEventListener('change',e=>{if(e.target.type!='checkbox'||!ready)return;const li=e.target.closest('li'),id=li.dataset.id,v=e.target.checked;change(id,{solved:v,solvedAt:v?day():''});patch(li);stats();save(id)});
-$('list').addEventListener('click',e=>{const b=e.target.closest('.act button');if(!b||!ready)return;const li=b.closest('li'),id=li.dataset.id;
+$('list').addEventListener('change',e=>{if(e.target.type!='checkbox')return;const li=e.target.closest('li'),id=li.dataset.id,v=e.target.checked;change(id,{solved:v,solvedAt:v?day():''});patch(li);stats();save(id)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.act button');if(!b)return;const li=b.closest('li'),id=li.dataset.id;
  if(b.matches('.rv')){const v=!S[id]?.review;change(id,{review:v,reviewAt:v?day():''});patch(li);stats();save(id);return}
  const o=li.querySelector('.memo');if(o){if(timers[id])save(id);o.remove();b.setAttribute('aria-expanded',false);return}
  li.insertAdjacentHTML('beforeend',`<div class="memo"><textarea id="m-${id}" maxlength="5000" aria-label="${esc(by[id].t)} 메모" placeholder="막힌 부분, 핵심 아이디어, 시간복잡도"></textarea></div>`);b.setAttribute('aria-expanded',true);const a=li.querySelector('textarea');a.value=S[id]?.memo||'';a.focus()});
-$('list').addEventListener('input',e=>{if(e.target.tagName!='TEXTAREA')return;const li=e.target.closest('li'),id=li.dataset.id;change(id,{memo:e.target.value});dirty[id]=true;li.querySelector('.mm').classList.toggle('has',!!e.target.value);say('저장 중');clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),700)});
+$('list').addEventListener('input',e=>{if(e.target.tagName!='TEXTAREA')return;const li=e.target.closest('li'),id=li.dataset.id;change(id,{memo:e.target.value});li.querySelector('.mm').classList.toggle('has',!!e.target.value);say('저장 중');clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),700)});
 $('list').addEventListener('focusout',e=>{const id=e.target.closest('li')?.dataset.id;if(e.target.tagName=='TEXTAREA'&&timers[id])save(id)});
-addEventListener('visibilitychange',()=>document.hidden&&flush());
+document.addEventListener('visibilitychange',()=>document.hidden?flush():sync());addEventListener('online',sync);addEventListener('pagehide',flush);
+addEventListener('storage',e=>{if(e.key=='algo-records'){merge(load());refresh()}});
+setInterval(()=>document.hidden||sync(),30000);
 render();
 
-(async()=>{const off='기록을 저장하려면 claude.ai에 로그인해서 이 페이지를 열어 주세요';
- let late=setTimeout(()=>say('기록에 아직 연결되지 않았습니다. 계속 시도하는 중',true),10000);
- try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const me=await user?.id();if(!db||!me){clearTimeout(late);return say(off,true)}
-  col=db.collection('data/users/'+me);
-  col.limit(1000).onSnapshot(s=>{const got={};s.docs.forEach(d=>{if(by[d.id])got[d.id]=d.data()});
-   for(const p of P)if(!dirty[p.id]&&!busy[p.id]&&!timers[p.id]){if(got[p.id])S[p.id]=got[p.id];else delete S[p.id]}
-   const first=!ready&&!s.metadata.fromCache;if(first){ready=true;clearTimeout(late);say('어느 기기에서든 같은 기록이 보입니다')}
-   if(first&&F.st)render();else refresh()},
-  e=>{clearTimeout(late);ready=false;refresh();say('기록 연결이 끊겼습니다. 페이지를 새로고침해 주세요',true)})
- }catch(e){clearTimeout(late);say(off,true)}})();
+document.body.classList.toggle('on',conf);
+$('code').onclick=()=>{$('msg').textContent='';$('ci').value='';$('off').hidden=!code;$('dlg').showModal()};
+$('dx').onclick=()=>$('dlg').close();
+$('off').onclick=()=>{code='';try{localStorage.removeItem('algo-code')}catch{}$('dlg').close();local()};
+$('df').onsubmit=async e=>{e.preventDefault();const c=$('ci').value.trim().toLowerCase();if(!c)return;$('msg').textContent='확인하는 중';
+ try{if(!Array.isArray(await call(c,[]))){$('msg').textContent='코드가 맞지 않습니다.';return}}catch{$('msg').textContent='서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';return}
+ code=c;try{localStorage.setItem('algo-code',c)}catch{}$('ci').value='';$('dlg').close();sync()};
+sync();
 }
 </script></body></html>
