@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>알고리즘 문제 노트</title>
+<meta name="claude:search" content="코딩테스트 대비 알고리즘 문제 체크리스트. 백준과 리트코드 문제를 유형과 난이도별로 골라 링크로 열고, 풀었는지와 다시 풀 문제인지를 표시하고 메모를 남긴다. 초록색 진행 현황판 아래 문제 목록이 이어지는 학습 트래커.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eaf5ee);--sub:light-dark(#55605a,#9db5a7);--line:light-dark(#dbe5df,#1f3429);--mist:light-dark(#eafaf2,#0f2219);--sig:light-dark(#00a862,#0a7d4c);--on:light-dark(#0b0b10,#fff);--track:light-dark(#0b0b1026,#ffffff33);--rev:light-dark(#b93a00,#ffa06b);--revbg:light-dark(#ffeadd,#3a1c0c);--deep:light-dark(#00693d,#5fdca2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{background:var(--sig);color:var(--on);padding-block:clamp(24px,4vw,44px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.1;margin:0;font-weight:700}
+.nums{display:flex;gap:32px;margin:0}
+.nums div{display:flex;flex-direction:column-reverse}
+.nums dt{font-size:14px}.nums dd{margin:0;font:700 clamp(34px,5vw,52px)/1 "Space Grotesk",sans-serif}
+.nums small{font-size:.45em;font-weight:500}
+#cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 20px;margin-top:24px}
+#cats button{background:none;border:0;padding:8px 0;min-height:48px;text-align:start;border-radius:4px}
+#cats span{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+#cats b{font:500 14px/1.6 "Space Grotesk",sans-serif}
+#cats i{display:block;height:8px;background:var(--track);margin-top:4px}
+#cats i u{display:block;height:100%;background:var(--on);transition:width .25s}
+#cats [aria-pressed=true]{background:var(--on);color:var(--bg);padding-inline:10px}
+:root[data-theme=dark] #cats [aria-pressed=true]{color:#07130d}
+#cats [aria-pressed=true] i{background:#8886}#cats [aria-pressed=true] u{background:var(--sig)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding-block:18px 10px;align-items:center}
+.tools input[type=search],select,.btn{height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding-inline:12px}
+.tools input[type=search]{flex:1 1 200px}
+.btn{font-weight:600}.btn:hover{background:var(--mist)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stat{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;font-size:14px;color:var(--sub);margin:0 0 8px}
+.warn{color:var(--rev);font-weight:600}
+h2{font-size:22px;line-height:1.2;margin:32px 0 2px}
+.cue{margin:0 0 10px;color:var(--sub);font-size:15px;max-width:64ch}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:44px minmax(0,1fr) 96px 130px auto;gap:0 12px;align-items:center;border-bottom:1px solid var(--line);padding-block:6px}
+li.flash{background:var(--mist);box-shadow:0 0 0 2px var(--sig)}
+.ck{display:grid;place-items:center;width:44px;height:44px}
+.ck input{appearance:none;width:26px;height:26px;margin:0;border:2px solid var(--sub);border-radius:5px;display:grid;place-items:center;cursor:pointer}
+.ck input:checked{background:var(--sig);border-color:var(--sig)}
+.ck input:checked::after{content:"";width:12px;height:6px;border:solid var(--on);border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg)}
+.ck input:disabled{opacity:.4;cursor:default}
+.t a{color:inherit;font-weight:600;text-decoration:none;display:inline-block;padding-block:3px}
+.t a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.t small{display:block;font-size:13px;color:var(--sub)}
+.t em{font-style:normal;font-weight:600;color:var(--deep)}
+.done .t a{color:var(--sub);font-weight:500}
+.lv{font-weight:600;font-size:14px;white-space:nowrap}
+.lv::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:7px;background:var(--c)}
+.k{font-size:14px;color:var(--sub)}
+.act{display:flex;gap:6px}
+.act button{height:44px;padding-inline:12px;border:1px solid var(--line);background:none;border-radius:6px;font-size:14px;white-space:nowrap}
+.act button:hover{background:var(--mist)}.act button:disabled{opacity:.4;cursor:default}
+.rv[aria-pressed=true]{background:var(--revbg);color:var(--rev);border-color:currentColor;font-weight:700}
+.mm.has{font-weight:700;color:var(--deep);border-color:currentColor}
+.memo{grid-column:2/-1;padding-block:6px 8px}
+.memo textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:6px;background:var(--mist);padding:10px 12px;resize:vertical;display:block}
+.none{padding:48px 0;text-align:center;color:var(--sub)}
+footer{padding-block:36px 56px;color:var(--sub);font-size:14px}footer p{max-width:70ch;margin:0 0 6px}
+body.hide .k{visibility:hidden}
+@media(max-width:760px){li{grid-template-columns:44px minmax(0,1fr) auto;padding-block:10px}.t{grid-column:2/-1}.lv{grid-column:2;grid-row:2}.k{display:none}.act{grid-column:3;grid-row:2}.memo{grid-column:1/-1}.ck{grid-row:1/3}#cats{grid-template-columns:repeat(2,minmax(0,1fr))}.tools select{flex:1 1 40%}.tools .btn{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="in"><div class="top"><h1>알고리즘 문제 노트</h1>
+<dl class="nums"><div><dt>푼 문제</dt><dd><span id="nS">0</span><small id="nT"></small></dd></div><div><dt>복습할 문제</dt><dd id="nR">0</dd></div></dl></div>
+<div id="cats" role="group" aria-label="알고리즘 유형"></div></div></header>
+<main class="in">
+<div class="tools">
+<input type="search" id="q" placeholder="제목이나 번호 검색" aria-label="제목이나 번호 검색">
+<select id="st" aria-label="풀이 상태"><option value="">모든 상태</option><option value="todo">안 푼 문제</option><option value="done">푼 문제</option><option value="rev">복습할 문제</option></select>
+<select id="lv" aria-label="난이도"><option value="">모든 난이도</option><option value="S">실버</option><option value="G54">골드 5~4</option><option value="G321">골드 3~1</option><option value="LC">Medium · Hard</option></select>
+<select id="si" aria-label="사이트"><option value="">모든 사이트</option><option value="B">백준</option><option value="L">리트코드</option></select>
+<button class="btn" id="core" aria-pressed="false">핵심만</button>
+<button class="btn" id="hide" aria-pressed="false">유형 가리기</button>
+<button class="btn" id="pick">하나 뽑기</button>
+<button class="btn" id="reset">초기화</button>
+</div>
+<p class="stat"><span id="cnt" aria-live="polite"></span><span id="sync" role="status">기록을 불러오는 중</span></p>
+<div id="list"></div></main>
+<footer class="in"><p>핵심은 유형마다 먼저 풀 문제입니다. 유형 가리기를 켜면 유형 표시 없이 난이도순으로 섞여, 어떤 알고리즘인지 스스로 판단하는 연습을 할 수 있습니다.</p><p>백준 난이도는 solved.ac 티어 기준이며 투표로 바뀔 수 있습니다. 2026년 12월에 정리했습니다.</p></footer>
+<script>
+{
+const CATS={"hash":["해시 · 집합 · 맵","존재 여부나 개수를 빠르게 확인해야 할 때."],"stack":["스택","짝 맞추기, 또는 나보다 큰 다음 값을 찾을 때."],"tp":["투 포인터","연속 구간의 합이나 길이, 정렬된 배열에서 두 수를 고를 때."],"psum":["누적 합","구간 합을 여러 번 물을 때."],"bs":["이분 탐색","정렬된 배열에서 찾거나, 조건을 만족하는 최댓값·최솟값을 구할 때."],"heap":["우선순위 큐","매번 가장 크거나 작은 값을 꺼내야 할 때."],"greedy":["그리디","정렬한 뒤 매 순간의 최선이 전체 최선이 될 때."],"impl":["구현 · 시뮬레이션","문제에 적힌 규칙을 순서대로 정확히 옮길 때."],"back":["백트래킹 · 완전탐색","N이 작아 모든 조합을 따져볼 수 있을 때."],"dfs":["DFS","연결된 덩어리를 세거나 끝까지 파고들어야 할 때."],"bfs":["BFS","가중치 없는 격자나 그래프에서 최소 이동 횟수를 구할 때."],"dijk":["다익스트라","음수가 없는 가중치 그래프에서 한 점부터의 최단 거리."],"sp":["플로이드 · 벨만포드","모든 쌍의 최단 거리, 음수 간선, 간선 수 제한이 있을 때."],"topo":["위상 정렬","먼저 끝내야 하는 선행 작업이 있을 때."],"uf":["유니온 파인드 · MST","같은 그룹인지 묻거나 모두를 최소 비용으로 이을 때."],"dp":["DP","작은 문제의 답을 다시 써서 큰 문제를 풀 때."],"tree":["트리","부모와 자식 관계를 따라 순회할 때."],"tdp":["트리 DP","자식의 답을 모아 부모의 답을 정할 때."]};
+// [사이트, 유형, 번호, 제목, 난이도, 핵심 여부, 리트코드 slug]
+const DATA=[
+["B","hash",7785,"회사에 있는 사람","S5",0],
+["B","hash",1764,"듣보잡","S4",1],
+["B","hash",1620,"나는야 포켓몬 마스터 이다솜","S4",0],
+["B","hash",17219,"비밀번호 찾기","S4",0],
+["B","hash",9375,"패션왕 신해빈","S3",1],
+["B","hash",20920,"영단어 암기는 괴로워","S3",0],
+["B","heap",1927,"최소 힙","S2",1],
+["B","heap",11279,"최대 힙","S2",0],
+["B","heap",11286,"절댓값 힙","S1",0],
+["B","heap",11000,"강의실 배정","G4",0],
+["B","heap",1715,"카드 정렬하기","G4",1],
+["B","heap",7662,"이중 우선순위 큐","G4",0],
+["B","heap",1202,"보석 도둑","G2",0],
+["B","dfs",2606,"바이러스","S3",0],
+["B","dfs",11724,"연결 요소의 개수","S2",0],
+["B","dfs",1012,"유기농 배추","S2",0],
+["B","dfs",4963,"섬의 개수","S2",0],
+["B","dfs",2667,"단지번호붙이기","S1",1],
+["B","dfs",10026,"적록색약","G5",1],
+["B","dfs",1987,"알파벳","G4",0],
+["B","bfs",2178,"미로 탐색","S1",1],
+["B","bfs",1697,"숨바꼭질","S1",0],
+["B","bfs",7576,"토마토","G5",1],
+["B","bfs",7569,"토마토","G5",0],
+["B","bfs",13549,"숨바꼭질 3","G5",0],
+["B","bfs",14502,"연구소","G4",1],
+["B","bfs",5427,"불","G4",0],
+["B","bfs",2573,"빙산","G4",0],
+["B","bfs",16236,"아기 상어","G3",0],
+["B","bfs",2206,"벽 부수고 이동하기","G3",1],
+["B","back",15649,"N과 M (1)","S3",0],
+["B","back",14888,"연산자 끼워넣기","S1",0],
+["B","back",14889,"스타트와 링크","S1",1],
+["B","back",15686,"치킨 배달","G5",1],
+["B","back",9663,"N-Queen","G4",0],
+["B","bs",1920,"수 찾기","S4",0],
+["B","bs",1654,"랜선 자르기","S2",0],
+["B","bs",2805,"나무 자르기","S2",1],
+["B","bs",2512,"예산","S2",0],
+["B","bs",2343,"기타 레슨","S1",0],
+["B","bs",2110,"공유기 설치","G4",1],
+["B","bs",12015,"가장 긴 증가하는 부분 수열 2","G2",0],
+["B","tp",2003,"수들의 합 2","S4",0],
+["B","tp",3273,"두 수의 합","S3",1],
+["B","tp",20922,"겹치는 건 싫어","S1",0],
+["B","tp",2470,"두 용액","G5",0],
+["B","tp",2230,"수 고르기","G5",0],
+["B","tp",1806,"부분합","G4",1],
+["B","tp",1644,"소수의 연속합","G3",0],
+["B","dijk",1916,"최소비용 구하기","G5",1],
+["B","dijk",1753,"최단경로","G4",1],
+["B","dijk",1504,"특정한 최단 경로","G4",0],
+["B","dijk",1261,"알고스팟","G4",0],
+["B","dijk",4485,"녹색 옷 입은 애가 젤다지?","G4",0],
+["B","dijk",1238,"파티","G3",1],
+["B","dijk",11779,"최소비용 구하기 2","G3",0],
+["B","sp",1389,"케빈 베이컨의 6단계 법칙","S1",0],
+["B","sp",11404,"플로이드","G4",1],
+["B","sp",14938,"서강그라운드","G4",0],
+["B","sp",11657,"타임머신","G4",0],
+["B","sp",1865,"웜홀","G3",0],
+["B","topo",14567,"선수과목 (Prerequisite)","G5",1],
+["B","topo",2056,"작업","G4",0],
+["B","topo",2252,"줄 세우기","G3",1],
+["B","topo",1005,"ACM Craft","G3",1],
+["B","topo",1516,"게임 개발","G3",0],
+["B","topo",2623,"음악프로그램","G3",0],
+["B","topo",1766,"문제집","G2",0],
+["B","dp",1463,"1로 만들기","S3",1],
+["B","dp",9095,"1, 2, 3 더하기","S3",0],
+["B","dp",2579,"계단 오르기","S3",0],
+["B","dp",11053,"가장 긴 증가하는 부분 수열","S2",1],
+["B","dp",1149,"RGB거리","S1",1],
+["B","dp",1932,"정수 삼각형","S1",0],
+["B","dp",12865,"평범한 배낭","G5",1],
+["B","dp",9251,"LCS","G4",1],
+["B","dp",17070,"파이프 옮기기 1","G5",0],
+["B","dp",2293,"동전 1","G4",0],
+["B","dp",1520,"내리막 길","G3",0],
+["B","dp",11066,"파일 합치기","G3",0],
+["B","tree",11725,"트리의 부모 찾기","S2",1],
+["B","tree",1991,"트리 순회","S1",0],
+["B","tree",1068,"트리","G5",0],
+["B","tree",1167,"트리의 지름","G2",0],
+["B","tdp",15681,"트리와 쿼리","G5",1],
+["B","tdp",2533,"사회망 서비스(SNS)","G3",1],
+["B","tdp",1949,"우수 마을","G2",0],
+["B","tdp",2213,"트리의 독립집합","G1",0],
+["B","uf",1717,"집합의 표현","G5",1],
+["B","uf",1976,"여행 가자","G4",0],
+["B","uf",1197,"최소 스패닝 트리","G4",1],
+["B","uf",1647,"도시 분할 계획","G4",0],
+["B","impl",14503,"로봇 청소기","G5",1],
+["B","impl",14891,"톱니바퀴","G5",0],
+["B","impl",3190,"뱀","G4",1],
+["B","impl",15683,"감시","G3",0],
+["B","greedy",11047,"동전 0","S4",0],
+["B","greedy",13305,"주유소","S3",0],
+["B","greedy",1541,"잃어버린 괄호","S2",0],
+["B","greedy",1931,"회의실 배정","G5",1],
+["B","psum",11659,"구간 합 구하기 4","S3",1],
+["B","psum",11660,"구간 합 구하기 5","S1",0],
+["B","stack",9012,"괄호","S4",1],
+["B","stack",1874,"스택 수열","S2",0],
+["B","stack",2493,"탑","G5",0],
+["B","stack",17298,"오큰수","G4",1],
+["L","hash",49,"Group Anagrams","Medium",0,"group-anagrams"],
+["L","hash",128,"Longest Consecutive Sequence","Medium",0,"longest-consecutive-sequence"],
+["L","hash",560,"Subarray Sum Equals K","Medium",1,"subarray-sum-equals-k"],
+["L","heap",347,"Top K Frequent Elements","Medium",1,"top-k-frequent-elements"],
+["L","heap",215,"Kth Largest Element in an Array","Medium",0,"kth-largest-element-in-an-array"],
+["L","heap",621,"Task Scheduler","Medium",0,"task-scheduler"],
+["L","dfs",200,"Number of Islands","Medium",1,"number-of-islands"],
+["L","dfs",695,"Max Area of Island","Medium",0,"max-area-of-island"],
+["L","bfs",994,"Rotting Oranges","Medium",1,"rotting-oranges"],
+["L","bfs",542,"01 Matrix","Medium",0,"01-matrix"],
+["L","bfs",1091,"Shortest Path in Binary Matrix","Medium",0,"shortest-path-in-binary-matrix"],
+["L","back",46,"Permutations","Medium",0,"permutations"],
+["L","back",39,"Combination Sum","Medium",0,"combination-sum"],
+["L","back",79,"Word Search","Medium",0,"word-search"],
+["L","bs",33,"Search in Rotated Sorted Array","Medium",1,"search-in-rotated-sorted-array"],
+["L","bs",875,"Koko Eating Bananas","Medium",0,"koko-eating-bananas"],
+["L","tp",15,"3Sum","Medium",0,"3sum"],
+["L","tp",11,"Container With Most Water","Medium",0,"container-with-most-water"],
+["L","tp",3,"Longest Substring Without Repeating Characters","Medium",1,"longest-substring-without-repeating-characters"],
+["L","tp",209,"Minimum Size Subarray Sum","Medium",0,"minimum-size-subarray-sum"],
+["L","dijk",743,"Network Delay Time","Medium",1,"network-delay-time"],
+["L","dijk",1631,"Path With Minimum Effort","Medium",0,"path-with-minimum-effort"],
+["L","sp",787,"Cheapest Flights Within K Stops","Medium",1,"cheapest-flights-within-k-stops"],
+["L","sp",1334,"Find the City With the Smallest Number of Neighbors at a Threshold Distance","Medium",0,"find-the-city-with-the-smallest-number-of-neighbors-at-a-threshold-distance"],
+["L","topo",207,"Course Schedule","Medium",1,"course-schedule"],
+["L","topo",210,"Course Schedule II","Medium",0,"course-schedule-ii"],
+["L","dp",322,"Coin Change","Medium",1,"coin-change"],
+["L","dp",198,"House Robber","Medium",0,"house-robber"],
+["L","dp",300,"Longest Increasing Subsequence","Medium",0,"longest-increasing-subsequence"],
+["L","dp",416,"Partition Equal Subset Sum","Medium",0,"partition-equal-subset-sum"],
+["L","dp",139,"Word Break","Medium",0,"word-break"],
+["L","tree",236,"Lowest Common Ancestor of a Binary Tree","Medium",0,"lowest-common-ancestor-of-a-binary-tree"],
+["L","tdp",337,"House Robber III","Medium",1,"house-robber-iii"],
+["L","tdp",124,"Binary Tree Maximum Path Sum","Hard",0,"binary-tree-maximum-path-sum"],
+["L","uf",547,"Number of Provinces","Medium",0,"number-of-provinces"],
+["L","uf",684,"Redundant Connection","Medium",0,"redundant-connection"],
+["L","greedy",56,"Merge Intervals","Medium",1,"merge-intervals"],
+["L","greedy",55,"Jump Game","Medium",0,"jump-game"],
+["L","stack",739,"Daily Temperatures","Medium",1,"daily-temperatures"]];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const rank=l=>l[0]=='S'?6-l[1]:l[0]=='G'?11-l[1]:l=='Medium'?6.5:9.5;
+const name=l=>l[0]=='S'?'실버 '+l[1]:l[0]=='G'?'골드 '+l[1]:l;
+const color=l=>l[0]=='S'?'#8a9bb0':l[0]=='G'?'#e0a100':l=='Hard'?'#e5484d':'#4a7dff';
+const P=DATA.map(([s,c,n,t,l,k,g])=>({id:(s=='B'?'b':'l')+n,s,c,n,t,l,k,r:rank(l),u:s=='B'?'https://www.acmicpc.net/problem/'+n:'https://leetcode.com/problems/'+g+'/'}));
+const by=Object.fromEntries(P.map(p=>[p.id,p]));
+const F0={q:'',st:'',lv:'',si:'',core:false,hide:false,cat:''};
+let F={...F0};try{F={...F0,...JSON.parse(localStorage.getItem('algo-filter')||'{}')}}catch{}
+if(!CATS[F.cat])F.cat='';
+let S={},col=null,ready=false;const busy={},dirty={},timers={},failed=new Set;
+const day=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const say=(t,w)=>{$('sync').textContent=t;$('sync').className=w?'warn':''};
+const show=d=>/^\d{4}-\d\d-\d\d$/.test(d||'')?+d.slice(5,7)+'월 '+ +d.slice(8)+'일':'';
+
+const match=p=>{const s=S[p.id]||{},q=F.q.trim().toLowerCase();
+ return(!q||p.t.toLowerCase().includes(q)||String(p.n).includes(q))&&(!F.cat||F.hide||p.c==F.cat)&&(!F.si||p.s==F.si)&&(!F.core||p.k)
+ &&(!F.lv||(F.lv=='S'?p.l[0]=='S':F.lv=='G54'?/^G[54]/.test(p.l):F.lv=='G321'?/^G[321]/.test(p.l):p.s=='L'))
+ &&(!F.st||(F.st=='todo'?!s.solved:F.st=='done'?s.solved:s.review))};
+const row=p=>`<li data-id="${p.id}"><label class="ck"><input type="checkbox" id="c-${p.id}" aria-label="${esc(p.t)} 풀었음"></label><div class="t"><a href="${p.u}" target="_blank" rel="noopener">${esc(p.t)}</a><small>${p.s=='B'?'백준':'리트코드'} ${p.n}${p.k?' · <em>핵심</em>':''}<span class="d"></span></small></div><span class="lv" style="--c:${color(p.l)}">${name(p.l)}</span><span class="k">${CATS[p.c][0]}</span><div class="act"><button class="rv" aria-pressed="false">복습</button><button class="mm" aria-expanded="false">메모</button></div></li>`;
+const patch=li=>{const s=S[li.dataset.id]||{},c=li.querySelector('input');c.checked=!!s.solved;c.disabled=!ready;li.classList.toggle('done',!!s.solved);
+ const r=li.querySelector('.rv');r.setAttribute('aria-pressed',!!s.review);r.disabled=!ready;
+ const m=li.querySelector('.mm');m.classList.toggle('has',!!s.memo);m.disabled=!ready;
+ li.querySelector('.d').textContent=(s.solved&&show(s.solvedAt)?' · '+show(s.solvedAt)+' 풀이':'')+(s.review&&show(s.reviewAt)?' · '+show(s.reviewAt)+' 복습 표시':'');
+ const a=li.querySelector('textarea');if(a&&a!==document.activeElement&&!dirty[li.dataset.id])a.value=s.memo||''};
+const stats=()=>{const n=P.filter(p=>S[p.id]?.solved).length;$('nS').textContent=n;$('nT').textContent=' / '+P.length;$('nR').textContent=P.filter(p=>S[p.id]?.review).length;
+ for(const b of $('cats').children){const a=P.filter(p=>p.c==b.dataset.c),d=a.filter(p=>S[p.id]?.solved).length;b.querySelector('b').textContent=d+'/'+a.length;b.querySelector('u').style.width=d/a.length*100+'%'}};
+const refresh=()=>{document.querySelectorAll('li').forEach(patch);stats()};
+const render=()=>{for(const k of['q','st','lv','si'])if($(k).value!==F[k])$(k).value=F[k];
+ $('core').setAttribute('aria-pressed',F.core);$('hide').setAttribute('aria-pressed',F.hide);document.body.classList.toggle('hide',F.hide);$('cats').hidden=F.hide;
+ for(const b of $('cats').children)b.setAttribute('aria-pressed',b.dataset.c==F.cat);
+ const v=P.filter(match);$('cnt').textContent=v.length+'문제';
+ $('list').innerHTML=!v.length?'<p class="none">조건에 맞는 문제가 없습니다. 초기화를 누르면 전체 목록으로 돌아갑니다.</p>'
+ :F.hide?'<ul>'+[...v].sort((a,b)=>a.r-b.r||a.n-b.n).map(row).join('')+'</ul>'
+ :Object.keys(CATS).map(c=>{const a=v.filter(p=>p.c==c).sort((a,b)=>a.r-b.r);return a.length?`<h2>${CATS[c][0]}</h2><p class="cue">${CATS[c][1]}</p><ul>${a.map(row).join('')}</ul>`:''}).join('');
+ refresh()};
+const set=o=>{flush();Object.assign(F,o);try{localStorage.setItem('algo-filter',JSON.stringify(F))}catch{}render()};
+
+// 문제 하나가 문서 하나. 같은 문서는 한 번에 하나씩만 저장한다.
+const save=async id=>{clearTimeout(timers[id]);delete timers[id];dirty[id]=true;if(busy[id])return;busy[id]=true;say('저장 중');
+ try{while(dirty[id]){dirty[id]=false;await col.doc(id).set({...S[id]})}failed.delete(id)}
+ catch(e){dirty[id]=true;failed.add(id);say(e?.code=='invalid_argument'?'이 계정으로는 기록을 저장할 수 없습니다':'저장하지 못했습니다. 잠시 뒤 다시 시도합니다',true);if(e?.code!='invalid_argument')timers[id]=setTimeout(()=>save(id),8000)}
+ busy[id]=false;if(!failed.size&&!Object.values(busy).some(Boolean))say('모든 기록이 저장됨')};
+const flush=()=>{for(const id of Object.keys(timers))save(id)};
+const change=(id,o)=>{S[id]={...S[id],...o}};
+
+$('cats').innerHTML=Object.entries(CATS).map(([c,[n]])=>`<button data-c="${c}" aria-pressed="false"><span>${n}<b></b></span><i><u></u></i></button>`).join('');
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b)set({cat:F.cat==b.dataset.c?'':b.dataset.c})};
+$('q').oninput=e=>set({q:e.target.value});for(const k of['st','lv','si'])$(k).onchange=e=>set({[k]:e.target.value});
+$('core').onclick=()=>set({core:!F.core});$('hide').onclick=()=>set({hide:!F.hide});$('reset').onclick=()=>set({...F0});
+$('pick').onclick=()=>{const a=[...document.querySelectorAll('li')],b=a.filter(l=>!S[l.dataset.id]?.solved),x=(b.length?b:a);if(!x.length)return;
+ document.querySelector('.flash')?.classList.remove('flash');const l=x[Math.random()*x.length|0];l.classList.add('flash');l.scrollIntoView({block:'center'});l.querySelector('a').focus({preventScroll:true})};
+$('list').addEventListener('change',e=>{if(e.target.type!='checkbox'||!ready)return;const li=e.target.closest('li'),id=li.dataset.id,v=e.target.checked;change(id,{solved:v,solvedAt:v?day():''});patch(li);stats();save(id)});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.act button');if(!b||!ready)return;const li=b.closest('li'),id=li.dataset.id;
+ if(b.matches('.rv')){const v=!S[id]?.review;change(id,{review:v,reviewAt:v?day():''});patch(li);stats();save(id);return}
+ const o=li.querySelector('.memo');if(o){if(timers[id])save(id);o.remove();b.setAttribute('aria-expanded',false);return}
+ li.insertAdjacentHTML('beforeend',`<div class="memo"><textarea id="m-${id}" maxlength="5000" aria-label="${esc(by[id].t)} 메모" placeholder="막힌 부분, 핵심 아이디어, 시간복잡도"></textarea></div>`);b.setAttribute('aria-expanded',true);const a=li.querySelector('textarea');a.value=S[id]?.memo||'';a.focus()});
+$('list').addEventListener('input',e=>{if(e.target.tagName!='TEXTAREA')return;const li=e.target.closest('li'),id=li.dataset.id;change(id,{memo:e.target.value});dirty[id]=true;li.querySelector('.mm').classList.toggle('has',!!e.target.value);say('저장 중');clearTimeout(timers[id]);timers[id]=setTimeout(()=>save(id),700)});
+$('list').addEventListener('focusout',e=>{const id=e.target.closest('li')?.dataset.id;if(e.target.tagName=='TEXTAREA'&&timers[id])save(id)});
+addEventListener('visibilitychange',()=>document.hidden&&flush());
+render();
+
+(async()=>{const off='기록을 저장하려면 claude.ai에 로그인해서 이 페이지를 열어 주세요';
+ let late=setTimeout(()=>say('기록에 아직 연결되지 않았습니다. 계속 시도하는 중',true),10000);
+ try{const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const me=await user?.id();if(!db||!me){clearTimeout(late);return say(off,true)}
+  col=db.collection('data/users/'+me);
+  col.limit(1000).onSnapshot(s=>{const got={};s.docs.forEach(d=>{if(by[d.id])got[d.id]=d.data()});
+   for(const p of P)if(!dirty[p.id]&&!busy[p.id]&&!timers[p.id]){if(got[p.id])S[p.id]=got[p.id];else delete S[p.id]}
+   const first=!ready&&!s.metadata.fromCache;if(first){ready=true;clearTimeout(late);say('어느 기기에서든 같은 기록이 보입니다')}
+   if(first&&F.st)render();else refresh()},
+  e=>{clearTimeout(late);ready=false;refresh();say('기록 연결이 끊겼습니다. 페이지를 새로고침해 주세요',true)})
+ }catch(e){clearTimeout(late);say(off,true)}})();
+}
+</script></body></html>
